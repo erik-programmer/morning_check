@@ -36,13 +36,13 @@ class WeatherInfo:
             draw(
                 coor,
                 f"Morning: {self.morning_temperature}, noon: {self.day_temperature}",
-                fill="red",
+                fill="blue",
             )
         elif self.morning_temperature > 27 or self.day_temperature > 27:
             draw(
                 coor,
                 f"Morning: {self.morning_temperature}, noon: {self.day_temperature}",
-                fill="blue",
+                fill="red",
             )
         else:
             draw(
@@ -54,7 +54,7 @@ class WeatherInfo:
         draw(
             coor,
             f"Rain probability: {self.rain_probability}%",
-            fill="red" if self.rain_probability > 50 else "white",
+            fill="blue" if self.rain_probability > 50 else "white",
         )
 
 
@@ -86,15 +86,15 @@ class TrainInfo:
     def print_train_1(self, draw, coor):
         draw(
             coor,
-            f"At {time.strftime("%H:%M", self.train_one_departure)} in {self.train_one_remaining_time} min,  {self.train_one_delay} delay",
-            fill="blue" if self.train_one_delay > 3 else "white",
+            f"At {time.strftime("%H:%M", self.train_one_departure)} in {self.train_one_remaining_time+self.train_one_delay} min,  {self.train_one_delay} delay",
+            fill="red" if self.train_one_delay > 3 else "white",
         )
 
     def print_train_2(self, draw, coor):
         draw(
             coor,
-            f"At {time.strftime("%H:%M", self.train_two_departure)} in {self.train_two_remaining_time} min,  {self.train_two_delay} delay",
-            fill="blue" if self.train_two_delay > 3 else "white",
+            f"At {time.strftime("%H:%M", self.train_two_departure)} in {self.train_two_remaining_time+self.train_two_delay} min,  {self.train_two_delay} delay",
+            fill="red" if self.train_two_delay > 3 else "white",
         )
 
 
@@ -102,10 +102,10 @@ GPIO.setmode(GPIO.BCM)
 
 
 serial = spi(port=0, device=0, gpio_DC=25, gpio_RST=27)
-device = st7735(serial, width=128, height=128, v_offset=1)
-
+device = st7735(serial, width=128, height=128, v_offset=1, bgr=True)
+counter = 0
 try:
-    while True:
+    while counter < 30:
 
         weather_info = WeatherInfo()
         train_info = TrainInfo()
@@ -117,14 +117,17 @@ try:
         draw.text((0, 40), "Train info:")
         train_info.print_train_1(draw.text, (0, 60))
         train_info.print_train_2(draw.text, (0, 80))
-
+        t = time.localtime(time.time())
+        draw.text((0, 100), time.strftime("%d.%m.%Y %H:%M", t))
         device.display(display)
 
         time.sleep(60)
+        counter += 1
 
 
 except KeyboardInterrupt:
     print("Exiting...")
 
 finally:
+    print("Execution finished")
     GPIO.cleanup()
